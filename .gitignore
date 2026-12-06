@@ -1,0 +1,23 @@
+# Assignment data (large; download from the Google Drive link in the README)
+drive-download-*/
+data/
+*.bmp
+
+# Claude Code local files
+.claude/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Generated outputs
+outputs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
