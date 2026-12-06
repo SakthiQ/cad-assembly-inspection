@@ -1,0 +1,28 @@
+{
+  "_about": "Ground truth for the provided test photos. Derived by (a) a pixel difference of each edited photo against the clean BG_00.png and (b) visual inspection. 'changed' = the part was removed, covered or tampered with, so anything other than PRESENT counts as a correct catch. Every other visible part is expected to be PRESENT.",
+  "TestCase1/BG_00.png": {
+    "description": "Clean photo of the full assembly",
+    "missing": [],
+    "changed": []
+  },
+  "TestCase1/BG_00_TestImage.png": {
+    "description": "Top-right bolt head and its washer erased (painted over)",
+    "missing": [10, 24],
+    "changed": []
+  },
+  "TestCase1/BG_00_TestImage2.png": {
+    "description": "Top-right bolt and washer cut and re-pasted out of place",
+    "missing": [],
+    "changed": [10, 24]
+  },
+  "TestCase1/BG_00_TestImage3.png": {
+    "description": "Top-left bolt head scribbled over",
+    "missing": [],
+    "changed": [25]
+  },
+  "TestCase2/BG_00.png": {
+    "description": "Real photo: top two plate bolts absent (empty holes)",
+    "missing": [30, 31],
+    "changed": []
+  }
+}
