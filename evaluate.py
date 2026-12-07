@@ -57,6 +57,12 @@ def main() -> None:
             rows.append((key, exp["description"], f"{len(caught)}/{len(defects)}", got, fa))
             print(f"{key:34s} defects caught {len(caught)}/{len(defects)}  [{got}]   false alarms: {fa}")
 
+    seen = {r[0] for r in rows}
+    not_found = [k for k in expected if not k.startswith("_") and k not in seen]
+    if not_found:
+        print("\nWARNING: these photos listed in eval/expected.json were not found in the data "
+              "folder, so they were NOT tested:\n  " + "\n  ".join(not_found))
+
     recall = tot["caught"] / max(1, tot["defects"])
     fa_rate = tot["false_alarms"] / max(1, tot["normal"])
     summary = (f"Planted/real defects caught: {tot['caught']}/{tot['defects']} ({recall:.0%}); "

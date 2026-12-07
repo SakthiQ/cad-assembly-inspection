@@ -27,9 +27,10 @@ Built for the VizExperts AI Developer Intern assignment.
 False alarms: 1 of 53 checks on unchanged parts (1.9 %).**
 (Reproduce with `python evaluate.py`; details in `outputs/evaluation.md`.)
 
-> Honest caveat: 5 photos are far too few to claim real-world accuracy, and the
-> decision threshold was chosen while looking at these same photos. See
-> *Limitations*.
+> **Read this with the harder test below.** 5 photos are far too few to claim
+> real-world accuracy, and the decision threshold was chosen while looking at
+> these same photos. On new defects it had never seen, the detector caught only
+> **5 of 16**.
 
 <details><summary>All result panels</summary>
 
@@ -38,6 +39,51 @@ False alarms: 1 of 53 checks on unchanged parts (1.9 %).**
 ![](docs/images/case1_testimage3_scribbled.png)
 ![](docs/images/case2_missing_bolts.png)
 </details>
+
+---
+
+## A harder test: erasing parts myself
+
+To check the 7/7 against defects the threshold was not tuned on,
+[erase_test.py](erase_test.py) paints each visible, removable part out of the two
+clean photos (OpenCV inpainting), one at a time, and runs the unchanged inspection.
+
+| Erased | Caught | Not caught |
+|---|---|---|
+| Large washers (5) | #6 missing, #9 suspect | #7, #8, #10 |
+| Bolt heads, Case 1 (6) | #22, #26, #32 missing | #23, #24, #25 |
+| M8 nut (1) | none | #16 |
+| Bolts, Case 2 (4) | none | #15, #19, #28, #29 |
+
+**Caught 5 / 16 (31 %), 4 of them labelled exactly "missing". False alarms: 4 of
+164 checks (2.4 %)**, each on a part touching the erased one.
+
+![Erase test: before and after crops with the verdict](docs/images/erase_test_examples.png)
+
+**What this says**
+
+* The detector is weak on new defects. The erased parts it missed still scored
+  0.08-0.25, which overlaps the scores of parts that really are there (from
+  about 0.11), so moving the threshold would not fix it.
+* Likely cause for washers and nested bolt heads: the visible washer ring is only
+  about 25 px wide, while the CAD-to-photo alignment of a part can be off by
+  10-20 px. The "washer" patches partly land on the bolt head, so erasing the
+  washer barely changes its score.
+* The test is not perfect either: inpainting leaves a faint bolt-shaped smudge in
+  some places and also blurs part of the neighbouring part. Real removed parts
+  leave an empty hole, which the two missing bolts in TestCase2 suggest is easier.
+  That is too few examples to rely on.
+
+**What I tried.** 14 alternative presence scores on the same image features. The
+best one (compare with the surroundings in the *photo* instead of in the CAD)
+raised erased-part catches at zero false alarms from 4 to 6 of 16 (presence
+score alone, without the sibling check). I did not
+adopt it: the gain is small, it was picked by looking at these same examples, and
+it does not address the alignment cause.
+
+**What would fix it** (next step): a precise alignment for each part before
+scoring it, the photo-surroundings score as a second cue, and a labelled set of
+real removed parts to set the threshold on.
 
 ---
 
@@ -91,7 +137,7 @@ other is flagged **SUSPECT**. This catches tampering that the presence test can'
 like the scribbled-over and the re-pasted bolt.
 
 **5. Output.** One panel per photo (CAD | photo with aligned outlines | table with
-confidence), plus JSON/CSV with every score, the homography and each part's
+confidence, and a note on how well the CAD and photo aligned), plus JSON/CSV with every score, the homography and each part's
 local pixel offset (the seed of the position check in Problem 2).
 
 ---
@@ -104,6 +150,7 @@ pip install -r requirements.txt          # first run downloads DINOv2-small (~88
 python run_inspection.py --data data     # all cases and photos -> outputs/
 python run_inspection.py --data data --case TestCase2
 python evaluate.py --data data           # self-test vs eval/expected.json
+python erase_test.py --data data         # harder test: erase parts one by one (several minutes)
 ```
 
 Runs on CPU, ~20 s per 12 MP photo. Accepts both the provided naming
@@ -123,6 +170,7 @@ inspector/
   pipeline.py      end-to-end for one photo
 run_inspection.py  command-line entry point
 evaluate.py        self-test against eval/expected.json
+erase_test.py      harder self-test: paint parts out of the clean photos
 docs/              ARCHITECTURE.md (Problem 2), ROADMAP.md, images
 ```
 
@@ -136,6 +184,7 @@ docs/              ARCHITECTURE.md (Problem 2), ROADMAP.md, images
 
 ## Limitations and next steps
 
+* **Misses many removed parts** it was not tuned on (5 of 16 caught, see *A harder test*). Not ready to be trusted for unattended inspection.
 * **Tiny evaluation set.** 5 photos and 7 defects; the threshold was set on the same data. A pilot with hundreds of labelled assemblies is needed to quote real accuracy.
 * **One view.** 19–24 of 32 parts can't be seen. Multiple cameras or a turntable fix this.
 * **2-D homography.** It assumes a roughly planar scene; parts standing out of the plane get a few pixels of parallax. Phase 2 replaces it with a 3-D pose (see architecture).

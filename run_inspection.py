@@ -17,7 +17,7 @@ from pathlib import Path
 
 from inspector.data import discover_cases
 from inspector.features import DinoFeatures
-from inspector.pipeline import run_case
+from inspector.pipeline import alignment_quality, run_case
 
 
 def find_data(arg: str | None) -> Path:
@@ -49,8 +49,12 @@ def main() -> None:
                 continue
             out = run_case(case, real, Path(args.out), extractor)
             c = out.counts()
+            quality = alignment_quality(out.registration_score)
             print(f"{case.name:10s} {real.name:24s} present={c['PRESENT']:2d} missing={c['MISSING']:2d} "
-                  f"suspect={c['SUSPECT']:2d} not_visible={c['NOT VISIBLE']:2d}  ({out.seconds:.0f}s)")
+                  f"suspect={c['SUSPECT']:2d} not_visible={c['NOT VISIBLE']:2d}  "
+                  f"alignment={quality} ({out.registration_score:.2f})  ({out.seconds:.0f}s)")
+            if quality == "failed":
+                print("    !! CAD and photo could not be aligned: results for this photo are unreliable")
             for r in out.results:
                 if r.status in ("MISSING", "SUSPECT"):
                     print(f"    -> {r.status:7s} #{r.part.stencil:<3d} {r.part.name}  ({r.confidence:.0%})")

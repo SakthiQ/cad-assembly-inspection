@@ -13,7 +13,7 @@
 
 | Metric | Prototype (now) | Pilot target | Production target |
 |---|---|---|---|
-| Missing-part recall (defects caught) | 7/7 on the provided photos | ≥ 99 % on 500 labelled assemblies | ≥ 99.5 % |
+| Missing-part recall (defects caught) | 7/7 on the provided photos; 5/16 on self-erased parts | ≥ 99 % on 500 labelled assemblies | ≥ 99.5 % |
 | False-alarm rate per visible part | 1/53 (1.9 %) | ≤ 1 % | ≤ 0.2 % |
 | Time per photo | ~20 s (CPU) | ≤ 3 s (GPU) | ≤ 1 s |
 | Parts checked per product | one view (8–13 of 32) | 2–3 views (≥ 90 %) | all critical parts |
@@ -48,7 +48,7 @@ gantt
 * CAD→photo registration (edge-based ECC).
 * Presence check per part (DINOv2 two-hypothesis test) + sibling consistency (SUSPECT).
 * Visual report panel, JSON/CSV output, automated self-test.
-* **Exit criteria met:** every planted and real defect in the provided data caught, one low-confidence false alarm.
+* **Exit criteria met:** every planted and real defect in the provided data caught, one low-confidence false alarm. A later erase test caught only 5 of 16 self-erased parts, so per-part alignment is the first thing to improve.
 
 ### Phase 1: Pilot on one station
 * Fixed camera + lighting enclosure → removes most alignment and lighting risk.

@@ -50,6 +50,16 @@ def _first(folder: Path, patterns: list[str]) -> Path | None:
     return None
 
 
+def _case_name(folder: Path, root: Path) -> str:
+    """The Drive download keeps the first case in its top folder (there is no
+    'TestCase1' sub-folder), and that top folder may be `root` itself or sit one
+    level down (e.g. data/drive-download-.../).  Call it TestCase1 either way, so
+    names match eval/expected.json however the download was unpacked."""
+    if folder == root or folder.name.lower().startswith("drive-download"):
+        return "TestCase1"
+    return folder.name
+
+
 def discover_cases(root: str | Path) -> list[Case]:
     """Find every folder under `root` that contains a CAD image, a mask and a JSON."""
     root = Path(root)
@@ -61,8 +71,7 @@ def discover_cases(root: str | Path) -> list[Case]:
         reals: list[Path] = []
         for pat in _PATTERNS["real"]:
             reals += [p for p in sorted(folder.glob(pat)) if p not in reals]
-        name = folder.name if folder != root else "TestCase1"
-        cases.append(Case(name, folder, cad, mask, js, reals))
+        cases.append(Case(_case_name(folder, root), folder, cad, mask, js, reals))
     return cases
 
 

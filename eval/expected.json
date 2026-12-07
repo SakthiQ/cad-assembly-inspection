@@ -6,16 +6,19 @@
     "changed": []
   },
   "TestCase1/BG_00_TestImage.png": {
+    "edited": true,
     "description": "Top-right bolt head and its washer erased (painted over)",
     "missing": [10, 24],
     "changed": []
   },
   "TestCase1/BG_00_TestImage2.png": {
+    "edited": true,
     "description": "Top-right bolt and washer cut and re-pasted out of place",
     "missing": [],
     "changed": [10, 24]
   },
   "TestCase1/BG_00_TestImage3.png": {
+    "edited": true,
     "description": "Top-left bolt head scribbled over",
     "missing": [],
     "changed": [25]
